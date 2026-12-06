@@ -2,7 +2,7 @@
 
 Maker benchmarks are hard to compare, so I run each month's open-weight releases through one fixed test on one consumer GPU: a 300-question exam, then a coding-agent test on ten small Python bugs. This repo holds the harness, the tasks and the raw November 2026 results.
 
-Article: [The Same AI Model Fixed 2 Bugs, Then All 10. Only My Setup Changed.](#) (link added after publishing)
+Article: [The Same AI Model Fixed 2 Bugs, Then All 10. Only My Setup Changed.](https://medium.com/@vanshaj.kakkar/the-same-ai-model-fixed-2-bugs-then-all-10-only-my-setup-changed-2992ac5ffba1) (also on [dev.to](https://dev.to/vanshaj1999/the-same-ai-model-fixed-2-bugs-then-all-10-only-my-setup-changed-54mm))
 
 ## What it measures and why
 
