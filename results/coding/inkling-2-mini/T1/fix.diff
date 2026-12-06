@@ -1,0 +1,23 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T1/repo/catalog/pagination.py <workdir>/results/coding/inkling-2-mini/T1/work/catalog/pagination.py
+--- <workdir>/coding/tasks/T1/repo/catalog/pagination.py	2026-12-04 16:37:22
++++ <workdir>/results/coding/inkling-2-mini/T1/work/catalog/pagination.py	2026-12-04 18:25:25
+@@ -2,6 +2,8 @@
+ 
+ from __future__ import annotations
+ 
++import math
++
+ from collections.abc import Iterator
+ 
+ from .client import CatalogClient
+@@ -14,8 +16,7 @@
+         raise ValueError("page size must be positive")
+     if total <= 0:
+         return 0
+-    full_pages = total // per_page
+-    return full_pages + 1
++    return math.ceil(total / per_page)
+ 
+ 
+ def page_at(
+Only in <workdir>/results/coding/inkling-2-mini/T1/work/tests: tests

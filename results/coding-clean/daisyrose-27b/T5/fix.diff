@@ -1,0 +1,23 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:41:23
++++ <workdir>	2026-12-06 21:00:29
+@@ -18,15 +18,13 @@
+     def walk(name: str) -> None:
+         if name in done:
+             return
+-        done.add(name)
++        if name in path:
++            raise CycleError(f"dependency cycle through {name}")
+         path.add(name)
+         for dependency in graph.dependencies(name):
+-            if dependency in done:
+-                continue
+-            if dependency in path:
+-                raise CycleError(f"dependency cycle through {dependency}")
+             walk(dependency)
+         path.discard(name)
++        done.add(name)
+         order.append(name)
+ 
+     for name in graph.names():
+Only in <workdir> tests

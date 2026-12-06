@@ -1,0 +1,23 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H4/repo/fetchkit/bucket.py <workdir>/results/coding/minicpm5-15b-a2.5b/H4/work/fetchkit/bucket.py
+--- <workdir>/coding/tasks/H4/repo/fetchkit/bucket.py	2026-12-04 17:36:03
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/H4/work/fetchkit/bucket.py	2026-12-04 21:39:00
+@@ -41,14 +41,13 @@
+ 
+     def _refill(self, now: float | None = None) -> None:
+         if now is None:
+-            now = time.monotonic()
++            now = self._clock.now()
+         elapsed = now - self._updated
+         if elapsed <= 0:
+             return
+-        gained = int(elapsed * self.rate)
+-        if gained:
+-            self._tokens = min(self.capacity, self._tokens + gained)
+-            self._updated = now
++        gained = elapsed * self.rate
++        self._tokens = min(self.capacity, self._tokens + gained)
++        self._updated = now
+ 
+     def available(self, now: float | None = None) -> float:
+         """Return the tokens available at ``now``."""
+Only in <workdir>/results/coding/minicpm5-15b-a2.5b/H4/work/tests: tests

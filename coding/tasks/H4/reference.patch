@@ -1,0 +1,32 @@
+diff -ruN a/repo/fetchkit/bucket.py b/repo/fetchkit/bucket.py
+--- a/repo/fetchkit/bucket.py	2026-12-04 17:36:43
++++ b/repo/fetchkit/bucket.py	2026-12-04 17:36:50
+@@ -2,8 +2,6 @@
+ 
+ from __future__ import annotations
+ 
+-import time
+-
+ from .clock import Clock, SystemClock
+ 
+ 
+@@ -40,15 +38,12 @@
+         return self.available()
+ 
+     def _refill(self, now: float | None = None) -> None:
+-        if now is None:
+-            now = time.monotonic()
+-        elapsed = now - self._updated
++        moment = self._clock.now() if now is None else now
++        elapsed = moment - self._updated
+         if elapsed <= 0:
+             return
+-        gained = int(elapsed * self.rate)
+-        if gained:
+-            self._tokens = min(self.capacity, self._tokens + gained)
+-            self._updated = now
++        self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)
++        self._updated = moment
+ 
+     def available(self, now: float | None = None) -> float:
+         """Return the tokens available at ``now``."""

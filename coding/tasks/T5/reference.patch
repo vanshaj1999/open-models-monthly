@@ -1,0 +1,22 @@
+diff -ruN a/repo/taskrun/order.py b/repo/taskrun/order.py
+--- a/repo/taskrun/order.py	2026-12-04 16:45:07
++++ b/repo/taskrun/order.py	2026-12-04 16:45:07
+@@ -18,15 +18,13 @@
+     def walk(name: str) -> None:
+         if name in done:
+             return
+-        done.add(name)
++        if name in path:
++            raise CycleError(f"dependency cycle through {name}")
+         path.add(name)
+         for dependency in graph.dependencies(name):
+-            if dependency in done:
+-                continue
+-            if dependency in path:
+-                raise CycleError(f"dependency cycle through {dependency}")
+             walk(dependency)
+         path.discard(name)
++        done.add(name)
+         order.append(name)
+ 
+     for name in graph.names():

@@ -1,0 +1,39 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:38:20
++++ <workdir>	2026-12-06 19:37:20
+@@ -59,7 +59,9 @@
+         parsed = datetime.fromisoformat(text)
+     except ValueError:
+         raise CoercionError(value, "not a timestamp") from None
+-    return parsed.replace(tzinfo=None)
++    if parsed.tzinfo is None:
++        parsed = parsed.replace(tzinfo=timezone.utc)
++    return parsed.astimezone(timezone.utc)
+ 
+ 
+ def coerce(value: str, column: Column) -> object:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:38:20
++++ <workdir>	2026-12-06 19:37:40
+@@ -4,6 +4,8 @@
+ 
+ from collections.abc import Mapping, Sequence
+ from dataclasses import dataclass
++from datetime import datetime, timezone
++from decimal import Decimal
+ from typing import Any
+ 
+ from .errors import DuplicateError
+@@ -19,6 +21,11 @@
+ 
+ 
+ def _key_part(value: Any) -> Any:
++    if isinstance(value, Decimal):
++        return str(value.normalize())
++    if isinstance(value, datetime):
++        moment = value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
++        return moment.astimezone(timezone.utc).isoformat()
+     return str(value)
+ 
+ 
+Only in <workdir> tests

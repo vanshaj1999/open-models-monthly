@@ -1,0 +1,17 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:39:22
++++ <workdir>	2026-12-06 19:55:15
+@@ -10,9 +10,9 @@
+     if value is None:
+         return ""
+     text = str(value)
+-    if '"' in text:
+-        text = text.replace('"', '\\"')
+-    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    if any(ch in text for ch in ',"\n\r'):
++        text = '"' + text.replace('"', '""') + '"'
++    return text
+ 
+ 
+ def row_cells(row: Mapping[str, object], columns: Sequence[str]) -> list[str]:
+Only in <workdir> tests

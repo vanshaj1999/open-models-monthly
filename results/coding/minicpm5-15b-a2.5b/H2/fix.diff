@@ -1,0 +1,53 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/loader.py <workdir>/results/coding/minicpm5-15b-a2.5b/H2/work/settings/loader.py
+--- <workdir>/coding/tasks/H2/repo/settings/loader.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/H2/work/settings/loader.py	2026-12-04 21:33:20
+@@ -23,11 +23,11 @@
+     earlier layer; they are never concatenated. A load never changes the
+     defaults mapping it was given.
+     """
+-    base = defaults if defaults is not None else DEFAULT_SETTINGS
++    base = defaults if defaults is not None else default_settings()
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer, lists="replace")
+     return settings
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/merge.py <workdir>/results/coding/minicpm5-15b-a2.5b/H2/work/settings/merge.py
+--- <workdir>/coding/tasks/H2/repo/settings/merge.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/H2/work/settings/merge.py	2026-12-04 21:33:54
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from typing import Any
+ 
+@@ -21,12 +22,16 @@
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
++    result: dict[str, Any] = {}
+     for key, value in override.items():
+-        current = base.get(key)
+-        if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
+-        elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+-            base[key] = list(current) + list(value)
++        base_value = base.get(key)
++        if isinstance(value, Mapping) and isinstance(base_value, Mapping):
++            result[key] = deep_merge(base_value, value, lists=lists)
++        elif isinstance(value, list) and isinstance(base_value, list) and lists == "append":
++            result[key] = list(base_value) + list(value)
+         else:
+-            base[key] = value
+-    return base
++            result[key] = value
++    for key, value in base.items():
++        if key not in override:
++            result[key] = value
++    return result
+Only in <workdir>/results/coding/minicpm5-15b-a2.5b/H2/work/tests: tests

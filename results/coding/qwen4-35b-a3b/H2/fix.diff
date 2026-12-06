@@ -1,0 +1,50 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/loader.py <workdir>/results/coding/qwen4-35b-a3b/H2/work/settings/loader.py
+--- <workdir>/coding/tasks/H2/repo/settings/loader.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/qwen4-35b-a3b/H2/work/settings/loader.py	2026-12-04 23:25:08
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+@@ -23,11 +24,11 @@
+     earlier layer; they are never concatenated. A load never changes the
+     defaults mapping it was given.
+     """
+-    base = defaults if defaults is not None else DEFAULT_SETTINGS
++    base = copy.deepcopy(defaults if defaults is not None else DEFAULT_SETTINGS)
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer)
+     return settings
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/merge.py <workdir>/results/coding/qwen4-35b-a3b/H2/work/settings/merge.py
+--- <workdir>/coding/tasks/H2/repo/settings/merge.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/qwen4-35b-a3b/H2/work/settings/merge.py	2026-12-04 23:25:58
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from typing import Any
+ 
+@@ -21,10 +22,11 @@
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
++    base = copy.deepcopy(base)
+     for key, value in override.items():
+         current = base.get(key)
+         if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
++            base[key] = deep_merge(current, value, lists=lists)
+         elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+             base[key] = list(current) + list(value)
+         else:
+Only in <workdir>/results/coding/qwen4-35b-a3b/H2/work/tests: tests

@@ -1,0 +1,35 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/loader.py <workdir>/results/coding/bonsai-2.5-27b/H2/work/settings/loader.py
+--- <workdir>/coding/tasks/H2/repo/settings/loader.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/bonsai-2.5-27b/H2/work/settings/loader.py	2026-12-04 22:09:06
+@@ -27,7 +27,7 @@
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer)
+     return settings
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/merge.py <workdir>/results/coding/bonsai-2.5-27b/H2/work/settings/merge.py
+--- <workdir>/coding/tasks/H2/repo/settings/merge.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/bonsai-2.5-27b/H2/work/settings/merge.py	2026-12-04 22:09:06
+@@ -21,12 +21,13 @@
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
++    merged: dict[str, Any] = dict(base)
+     for key, value in override.items():
+-        current = base.get(key)
++        current = merged.get(key)
+         if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
++            merged[key] = deep_merge(current, value, lists=lists)
+         elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+-            base[key] = list(current) + list(value)
++            merged[key] = list(current) + list(value)
+         else:
+-            base[key] = value
+-    return base
++            merged[key] = value
++    return merged
+Only in <workdir>/results/coding/bonsai-2.5-27b/H2/work/tests: tests

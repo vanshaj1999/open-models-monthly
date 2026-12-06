@@ -1,0 +1,25 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H3/repo/templite/render.py <workdir>/results/coding/qwen3.8-27b/H3/work/templite/render.py
+--- <workdir>/coding/tasks/H3/repo/templite/render.py	2026-12-04 17:33:43
++++ <workdir>/results/coding/qwen3.8-27b/H3/work/templite/render.py	2026-12-04 22:42:30
+@@ -66,7 +66,7 @@
+     stack.push()
+     try:
+         for item in iterator:
+-            stack.assign(node.name, item)
++            stack.declare(node.name, item)
+             for child in node.body:
+                 _render_node(child, stack, output)
+     finally:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H3/repo/templite/scope.py <workdir>/results/coding/qwen3.8-27b/H3/work/templite/scope.py
+--- <workdir>/coding/tasks/H3/repo/templite/scope.py	2026-12-04 17:33:43
++++ <workdir>/results/coding/qwen3.8-27b/H3/work/templite/scope.py	2026-12-04 22:42:30
+@@ -52,7 +52,7 @@
+     def resolve(self, name: str) -> Any:
+         """Look ``name`` up from the innermost frame outwards."""
+         for frame in reversed(self._frames):
+-            if frame.get(name):
++            if name in frame:
+                 return frame[name]
+         raise UndefinedVariable(name)
+ 
+Only in <workdir>/results/coding/qwen3.8-27b/H3/work/tests: tests

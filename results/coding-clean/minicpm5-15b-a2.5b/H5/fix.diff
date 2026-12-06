@@ -1,0 +1,31 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:38:20
++++ <workdir>	2026-12-06 19:46:49
+@@ -45,13 +45,13 @@
+     for symbol in CURRENCY_SYMBOLS:
+         text = text.replace(symbol, "")
+     try:
+-        return Decimal(text)
++        return Decimal(text).normalize()
+     except InvalidOperation:
+         raise CoercionError(value, "not a decimal number") from None
+ 
+ 
+ def parse_timestamp(value: str) -> datetime:
+-    """Parse an ISO 8601 timestamp."""
++    """Parse an ISO 8601 timestamp, normalized to an aware UTC datetime."""
+     text = value.strip()
+     if text.endswith(("Z", "z")):
+         text = text[:-1] + "+00:00"
+@@ -59,7 +59,9 @@
+         parsed = datetime.fromisoformat(text)
+     except ValueError:
+         raise CoercionError(value, "not a timestamp") from None
+-    return parsed.replace(tzinfo=None)
++    if parsed.tzinfo is None:
++        return parsed.replace(tzinfo=timezone.utc)
++    return parsed.astimezone(timezone.utc)
+ 
+ 
+ def coerce(value: str, column: Column) -> object:
+Only in <workdir> tests

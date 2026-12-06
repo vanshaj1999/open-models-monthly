@@ -1,0 +1,31 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:36:03
++++ <workdir>	2026-12-06 19:36:16
+@@ -2,8 +2,6 @@
+ 
+ from __future__ import annotations
+ 
+-import time
+-
+ from .clock import Clock, SystemClock
+ 
+ 
+@@ -41,14 +39,12 @@
+ 
+     def _refill(self, now: float | None = None) -> None:
+         if now is None:
+-            now = time.monotonic()
++            now = self._clock.now()
+         elapsed = now - self._updated
+         if elapsed <= 0:
+             return
+-        gained = int(elapsed * self.rate)
+-        if gained:
+-            self._tokens = min(self.capacity, self._tokens + gained)
+-            self._updated = now
++        self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)
++        self._updated = now
+ 
+     def available(self, now: float | None = None) -> float:
+         """Return the tokens available at ``now``."""
+Only in <workdir> tests

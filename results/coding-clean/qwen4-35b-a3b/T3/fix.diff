@@ -1,0 +1,56 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:39:22
++++ <workdir>	2026-12-06 20:25:34
+@@ -6,13 +6,14 @@
+ 
+ 
+ def cell(value: object) -> str:
+-    """Render a single value as a text cell."""
++    """Render a single value as a text cell.
++
++    Quoting and escaping are handled by the CSV writer; the cell value is
++    returned verbatim so no original text is lost or altered.
++    """
+     if value is None:
+         return ""
+-    text = str(value)
+-    if '"' in text:
+-        text = text.replace('"', '\\"')
+-    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    return str(value)
+ 
+ 
+ def row_cells(row: Mapping[str, object], columns: Sequence[str]) -> list[str]:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:39:22
++++ <workdir>	2026-12-06 20:25:39
+@@ -1,11 +1,13 @@
+ """Write lead rows as a comma separated file.
+ 
+-The writer assembles each line itself so the output stays the same on every
+-platform and is easy to diff in review.
++Cells are quoted and escaped with the standard ``csv`` module so values
++containing commas, quotes, or newlines round-trip intact; the line terminator
++is fixed to ``\\n`` so the output stays the same on every platform.
+ """
+ 
+ from __future__ import annotations
+ 
++import csv
+ import io
+ from collections.abc import Iterable, Mapping, Sequence
+ 
+@@ -14,8 +16,10 @@
+ 
+ 
+ def build_line(cells: Iterable[object]) -> str:
+-    """Join rendered cells into one output line."""
+-    return ",".join(str(value) for value in cells) + "\n"
++    """Join rendered cells into one output line, quoting as CSV requires."""
++    buffer = io.StringIO()
++    csv.writer(buffer, lineterminator="\n").writerow([str(value) for value in cells])
++    return buffer.getvalue()
+ 
+ 
+ def write_export(
+Only in <workdir> tests

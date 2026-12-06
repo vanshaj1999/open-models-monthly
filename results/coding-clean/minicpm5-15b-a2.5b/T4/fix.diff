@@ -1,0 +1,12 @@
+Only in <workdir> tests
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:40:23
++++ <workdir>	2026-12-06 19:43:27
+@@ -18,6 +18,5 @@
+         return now >= self.expires_at
+ 
+     def read(self, now: float, ttl: float) -> None:
+-        """Record that the entry was read at ``now``."""
++        """Record that the entry was read at ``now``; expiry is unchanged."""
+         self.last_used = now
+-        self.expires_at = now + ttl

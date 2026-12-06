@@ -1,0 +1,24 @@
+diff -ruN a/repo/templite/render.py b/repo/templite/render.py
+--- a/repo/templite/render.py	2026-12-04 17:34:18
++++ b/repo/templite/render.py	2026-12-04 17:34:22
+@@ -66,7 +66,7 @@
+     stack.push()
+     try:
+         for item in iterator:
+-            stack.assign(node.name, item)
++            stack.declare(node.name, item)
+             for child in node.body:
+                 _render_node(child, stack, output)
+     finally:
+diff -ruN a/repo/templite/scope.py b/repo/templite/scope.py
+--- a/repo/templite/scope.py	2026-12-04 17:34:18
++++ b/repo/templite/scope.py	2026-12-04 17:34:22
+@@ -52,7 +52,7 @@
+     def resolve(self, name: str) -> Any:
+         """Look ``name`` up from the innermost frame outwards."""
+         for frame in reversed(self._frames):
+-            if frame.get(name):
++            if name in frame:
+                 return frame[name]
+         raise UndefinedVariable(name)
+ 

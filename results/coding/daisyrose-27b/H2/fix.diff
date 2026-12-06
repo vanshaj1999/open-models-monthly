@@ -1,0 +1,62 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/loader.py <workdir>/results/coding/daisyrose-27b/H2/work/settings/loader.py
+--- <workdir>/coding/tasks/H2/repo/settings/loader.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/daisyrose-27b/H2/work/settings/loader.py	2026-12-04 20:56:23
+@@ -2,11 +2,12 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+-from .defaults import DEFAULT_SETTINGS, default_settings
++from .defaults import default_settings
+ from .merge import deep_merge
+ from .sources import read_env, read_file
+ 
+@@ -23,11 +24,11 @@
+     earlier layer; they are never concatenated. A load never changes the
+     defaults mapping it was given.
+     """
+-    base = defaults if defaults is not None else DEFAULT_SETTINGS
++    base = default_settings() if defaults is None else copy.deepcopy(defaults)
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer)
+     return settings
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/merge.py <workdir>/results/coding/daisyrose-27b/H2/work/settings/merge.py
+--- <workdir>/coding/tasks/H2/repo/settings/merge.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/daisyrose-27b/H2/work/settings/merge.py	2026-12-04 20:56:23
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from typing import Any
+ 
+@@ -21,12 +22,13 @@
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
++    result = copy.deepcopy(base)
+     for key, value in override.items():
+-        current = base.get(key)
++        current = result.get(key)
+         if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
++            result[key] = deep_merge(current, value, lists=lists)
+         elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+-            base[key] = list(current) + list(value)
++            result[key] = list(current) + list(value)
+         else:
+-            base[key] = value
+-    return base
++            result[key] = value
++    return result
+Only in <workdir>/results/coding/daisyrose-27b/H2/work/tests: tests

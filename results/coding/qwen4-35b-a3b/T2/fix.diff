@@ -1,0 +1,35 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py <workdir>/results/coding/qwen4-35b-a3b/T2/work/meetplan/timeframes.py
+--- <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py	2026-12-04 16:38:39
++++ <workdir>/results/coding/qwen4-35b-a3b/T2/work/meetplan/timeframes.py	2026-12-04 23:19:39
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from datetime import date, datetime, time, timedelta, timezone
++from datetime import date, datetime, time, timedelta
+ from zoneinfo import ZoneInfo
+ 
+ DEFAULT_ZONE = "Australia/Adelaide"
+@@ -26,11 +26,16 @@
+ def shift_days(moment: datetime, days: int) -> datetime:
+     """Move ``moment`` by a number of calendar days.
+ 
+-    The conversion goes through UTC so that the result is independent of the
+-    server's own zone; the original zone is restored before returning.
++    The shifted calendar date is combined with the original wall-clock time
++    in the original zone, so a recurring meeting keeps the same local time
++    even across a DST changeover (e.g. Adelaide ACST -> ACDT on
++    4 Oct 2026, where adding a raw timedelta would turn 09:00 into 10:00).
+     """
+-    in_utc = moment.astimezone(timezone.utc)
+-    return (in_utc + timedelta(days=days)).astimezone(moment.tzinfo)
++    new_day = moment.date() + timedelta(days=days)
++    zone_name = getattr(moment.tzinfo, "key", None)
++    if zone_name is not None:
++        return wall_time(new_day, moment.hour, moment.minute, zone_name)
++    return moment.replace(year=new_day.year, month=new_day.month, day=new_day.day)
+ 
+ 
+ def shift_minutes(moment: datetime, minutes: int) -> datetime:
+Only in <workdir>/results/coding/qwen4-35b-a3b/T2/work/tests: test_dst.py
+Only in <workdir>/results/coding/qwen4-35b-a3b/T2/work/tests: tests

@@ -1,0 +1,31 @@
+Only in <workdir> tests
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:40:23
++++ <workdir>	2026-12-06 20:59:44
+@@ -58,7 +58,7 @@
+             del self._entries[key]
+             self.misses += 1
+             return default
+-        entry.read(now, self._ttl)
++        entry.read(now)
+         self._entries.move_to_end(key)
+         self.hits += 1
+         return entry.value
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:40:23
++++ <workdir>	2026-12-06 20:59:42
+@@ -17,7 +17,11 @@
+         """Whether the entry is no longer valid at ``now``."""
+         return now >= self.expires_at
+ 
+-    def read(self, now: float, ttl: float) -> None:
+-        """Record that the entry was read at ``now``."""
++    def read(self, now: float) -> None:
++        """Record that the entry was read at ``now``.
++
++        This only refreshes the recency used for eviction; the entry still
++        expires ``ttl`` seconds after it was written, so reads never extend
++        its lifetime.
++        """
+         self.last_used = now
+-        self.expires_at = now + ttl

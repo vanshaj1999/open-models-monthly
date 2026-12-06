@@ -1,0 +1,25 @@
+Only in <workdir> tests
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:40:23
++++ <workdir>	2026-12-06 20:41:06
+@@ -58,7 +58,7 @@
+             del self._entries[key]
+             self.misses += 1
+             return default
+-        entry.read(now, self._ttl)
++        entry.read(now)
+         self._entries.move_to_end(key)
+         self.hits += 1
+         return entry.value
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:40:23
++++ <workdir>	2026-12-06 20:41:06
+@@ -17,7 +17,6 @@
+         """Whether the entry is no longer valid at ``now``."""
+         return now >= self.expires_at
+ 
+-    def read(self, now: float, ttl: float) -> None:
++    def read(self, now: float) -> None:
+         """Record that the entry was read at ``now``."""
+         self.last_used = now
+-        self.expires_at = now + ttl

@@ -1,0 +1,30 @@
+Only in <workdir>/results/coding/qwen3.8-27b/T4/work/tests: tests
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T4/repo/ttlbox/cache.py <workdir>/results/coding/qwen3.8-27b/T4/work/ttlbox/cache.py
+--- <workdir>/coding/tasks/T4/repo/ttlbox/cache.py	2026-12-04 16:40:23
++++ <workdir>/results/coding/qwen3.8-27b/T4/work/ttlbox/cache.py	2026-12-04 17:59:48
+@@ -58,7 +58,7 @@
+             del self._entries[key]
+             self.misses += 1
+             return default
+-        entry.read(now, self._ttl)
++        entry.read(now)
+         self._entries.move_to_end(key)
+         self.hits += 1
+         return entry.value
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T4/repo/ttlbox/entry.py <workdir>/results/coding/qwen3.8-27b/T4/work/ttlbox/entry.py
+--- <workdir>/coding/tasks/T4/repo/ttlbox/entry.py	2026-12-04 16:40:23
++++ <workdir>/results/coding/qwen3.8-27b/T4/work/ttlbox/entry.py	2026-12-04 17:59:48
+@@ -17,7 +17,10 @@
+         """Whether the entry is no longer valid at ``now``."""
+         return now >= self.expires_at
+ 
+-    def read(self, now: float, ttl: float) -> None:
+-        """Record that the entry was read at ``now``."""
++    def read(self, now: float) -> None:
++        """Record that the entry was read at ``now``.
++
++        Reads only affect recency order for eviction; the expiry time is
++        fixed when the entry is written.
++        """
+         self.last_used = now
+-        self.expires_at = now + ttl

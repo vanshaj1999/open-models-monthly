@@ -1,0 +1,37 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:39:22
++++ <workdir>	2026-12-06 19:27:58
+@@ -9,10 +9,7 @@
+     """Render a single value as a text cell."""
+     if value is None:
+         return ""
+-    text = str(value)
+-    if '"' in text:
+-        text = text.replace('"', '\\"')
+-    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    return str(value)
+ 
+ 
+ def row_cells(row: Mapping[str, object], columns: Sequence[str]) -> list[str]:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:39:22
++++ <workdir>	2026-12-06 19:28:02
+@@ -13,9 +13,16 @@
+ from .records import COLUMNS, Lead, infer_columns, to_dicts
+ 
+ 
++def _quote_cell(text: str) -> str:
++    """Quote a cell if it contains characters that would break the row layout."""
++    if any(char in text for char in (",", '"', "\n", "\r")):
++        return '"' + text.replace('"', '""') + '"'
++    return text
++
++
+ def build_line(cells: Iterable[object]) -> str:
+     """Join rendered cells into one output line."""
+-    return ",".join(str(value) for value in cells) + "\n"
++    return ",".join(_quote_cell(str(value)) for value in cells) + "\n"
+ 
+ 
+ def write_export(
+Only in <workdir> tests

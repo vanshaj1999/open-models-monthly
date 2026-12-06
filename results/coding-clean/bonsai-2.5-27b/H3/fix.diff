@@ -1,0 +1,25 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:33:43
++++ <workdir>	2026-12-06 20:45:19
+@@ -66,7 +66,7 @@
+     stack.push()
+     try:
+         for item in iterator:
+-            stack.assign(node.name, item)
++            stack.declare(node.name, item)
+             for child in node.body:
+                 _render_node(child, stack, output)
+     finally:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:33:43
++++ <workdir>	2026-12-06 20:45:19
+@@ -52,7 +52,7 @@
+     def resolve(self, name: str) -> Any:
+         """Look ``name`` up from the innermost frame outwards."""
+         for frame in reversed(self._frames):
+-            if frame.get(name):
++            if name in frame:
+                 return frame[name]
+         raise UndefinedVariable(name)
+ 
+Only in <workdir> tests

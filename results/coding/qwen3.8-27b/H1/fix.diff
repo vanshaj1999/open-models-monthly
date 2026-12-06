@@ -1,0 +1,47 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H1/repo/ledger/allocation.py <workdir>/results/coding/qwen3.8-27b/H1/work/ledger/allocation.py
+--- <workdir>/coding/tasks/H1/repo/ledger/allocation.py	2026-12-04 17:28:50
++++ <workdir>/results/coding/qwen3.8-27b/H1/work/ledger/allocation.py	2026-12-04 22:35:43
+@@ -3,15 +3,16 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Sequence
+-from decimal import Decimal, ROUND_HALF_UP
+ 
+ 
+ def allocate_units(amount: int, weights: Sequence[int]) -> list[int]:
+     """Split ``amount`` across ``weights`` in proportion to their size.
+ 
+-    The result holds one whole minor-unit count per weight and is intended
+-    to sum to ``amount`` even when the individual shares do not divide
+-    evenly.
++    The result holds one whole minor-unit count per weight and sums to
++    exactly ``amount`` even when the individual shares do not divide
++    evenly: each share starts as the floor of its exact proportion and the
++    leftover units go to the largest fractional remainders, ties broken by
++    line order.
+     """
+     if amount < 0:
+         raise ValueError("amount cannot be negative")
+@@ -25,9 +26,18 @@
+         return _even_split(amount, len(weights))
+ 
+     shares: list[int] = []
+-    for weight in weights:
+-        exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+-        shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
++    remainders: list[tuple[int, int]] = []
++    for index, weight in enumerate(weights):
++        share, remainder = divmod(amount * weight, total_weight)
++        shares.append(share)
++        remainders.append((remainder, index))
++
++    leftover = amount - sum(shares)
++    for _, index in sorted(remainders, key=lambda pair: (-pair[0], pair[1])):
++        if leftover == 0:
++            break
++        shares[index] += 1
++        leftover -= 1
+     return shares
+ 
+ 
+Only in <workdir>/results/coding/qwen3.8-27b/H1/work/tests: tests

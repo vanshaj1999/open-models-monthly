@@ -1,0 +1,28 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:39:22
++++ <workdir>	2026-12-06 20:58:46
+@@ -6,13 +6,19 @@
+ 
+ 
+ def cell(value: object) -> str:
+-    """Render a single value as a text cell."""
++    """Render a single value as a text cell.
++
++    The original text is kept as-is; only when it contains a comma, a
++    double quote, or a line break is the cell wrapped in double quotes,
++    with inner quotes doubled (RFC 4180), so each contact stays on one
++    row and every column keeps its original text.
++    """
+     if value is None:
+         return ""
+     text = str(value)
+-    if '"' in text:
+-        text = text.replace('"', '\\"')
+-    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    if any(ch in text for ch in (",", '"', "\n", "\r")):
++        text = '"' + text.replace('"', '""') + '"'
++    return text
+ 
+ 
+ def row_cells(row: Mapping[str, object], columns: Sequence[str]) -> list[str]:
+Only in <workdir> tests

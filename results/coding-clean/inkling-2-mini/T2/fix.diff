@@ -1,0 +1,29 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 16:38:39
++++ <workdir>	2026-12-06 19:27:43
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from datetime import date, datetime, time, timedelta, timezone
++from datetime import date, datetime, time, timedelta
+ from zoneinfo import ZoneInfo
+ 
+ DEFAULT_ZONE = "Australia/Adelaide"
+@@ -26,11 +26,11 @@
+ def shift_days(moment: datetime, days: int) -> datetime:
+     """Move ``moment`` by a number of calendar days.
+ 
+-    The conversion goes through UTC so that the result is independent of the
+-    server's own zone; the original zone is restored before returning.
++    The wall-clock time stays fixed; only the calendar date changes, so the
++    result is independent of the server's own zone and of DST transitions.
+     """
+-    in_utc = moment.astimezone(timezone.utc)
+-    return (in_utc + timedelta(days=days)).astimezone(moment.tzinfo)
++    new_day = moment.date() + timedelta(days=days)
++    return datetime.combine(new_day, moment.time(), tzinfo=moment.tzinfo)
+ 
+ 
+ def shift_minutes(moment: datetime, minutes: int) -> datetime:
+Only in <workdir> tests

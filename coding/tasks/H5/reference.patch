@@ -1,0 +1,38 @@
+diff -ruN a/repo/importer/coercion.py b/repo/importer/coercion.py
+--- a/repo/importer/coercion.py	2026-12-04 17:39:07
++++ b/repo/importer/coercion.py	2026-12-04 17:39:13
+@@ -59,7 +59,9 @@
+         parsed = datetime.fromisoformat(text)
+     except ValueError:
+         raise CoercionError(value, "not a timestamp") from None
+-    return parsed.replace(tzinfo=None)
++    if parsed.tzinfo is None:
++        return parsed.replace(tzinfo=timezone.utc)
++    return parsed
+ 
+ 
+ def coerce(value: str, column: Column) -> object:
+diff -ruN a/repo/importer/duplicates.py b/repo/importer/duplicates.py
+--- a/repo/importer/duplicates.py	2026-12-04 17:39:07
++++ b/repo/importer/duplicates.py	2026-12-04 17:39:13
+@@ -4,6 +4,7 @@
+ 
+ from collections.abc import Mapping, Sequence
+ from dataclasses import dataclass
++from datetime import datetime, timezone
+ from typing import Any
+ 
+ from .errors import DuplicateError
+@@ -19,7 +20,11 @@
+ 
+ 
+ def _key_part(value: Any) -> Any:
+-    return str(value)
++    if isinstance(value, datetime):
++        if value.tzinfo is None:
++            value = value.replace(tzinfo=timezone.utc)
++        return value.astimezone(timezone.utc)
++    return value
+ 
+ 
+ def row_key(row: Mapping[str, Any], fields: Sequence[str]) -> tuple[Any, ...]:

@@ -1,0 +1,38 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:28:50
++++ <workdir>	2026-12-06 19:29:51
+@@ -3,7 +3,7 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Sequence
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_FLOOR
+ 
+ 
+ def allocate_units(amount: int, weights: Sequence[int]) -> list[int]:
+@@ -24,10 +24,20 @@
+     if total_weight == 0:
+         return _even_split(amount, len(weights))
+ 
+-    shares: list[int] = []
+-    for weight in weights:
+-        exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+-        shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
++    exact_shares = [
++        Decimal(amount) * Decimal(weight) / Decimal(total_weight)
++        for weight in weights
++    ]
++    shares = [int(share.quantize(Decimal("1"), rounding=ROUND_FLOOR)) for share in exact_shares]
++    remaining = amount - sum(shares)
++    # Hand out the leftover whole units to the largest fractional remainders,
++    # breaking ties in favour of the earliest line.
++    order = sorted(
++        range(len(weights)),
++        key=lambda index: (-(exact_shares[index] - shares[index]), index),
++    )
++    for index in order[:remaining]:
++        shares[index] += 1
+     return shares
+ 
+ 
+Only in <workdir> tests

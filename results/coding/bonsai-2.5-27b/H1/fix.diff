@@ -1,0 +1,43 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H1/repo/ledger/allocation.py <workdir>/results/coding/bonsai-2.5-27b/H1/work/ledger/allocation.py
+--- <workdir>/coding/tasks/H1/repo/ledger/allocation.py	2026-12-04 17:28:50
++++ <workdir>/results/coding/bonsai-2.5-27b/H1/work/ledger/allocation.py	2026-12-04 22:05:45
+@@ -3,7 +3,6 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Sequence
+-from decimal import Decimal, ROUND_HALF_UP
+ 
+ 
+ def allocate_units(amount: int, weights: Sequence[int]) -> list[int]:
+@@ -11,7 +10,9 @@
+ 
+     The result holds one whole minor-unit count per weight and is intended
+     to sum to ``amount`` even when the individual shares do not divide
+-    evenly.
++    evenly. Each line gets the floor of its exact share, then the leftover
++    units go to the lines with the largest fractional remainders, in line
++    order on ties.
+     """
+     if amount < 0:
+         raise ValueError("amount cannot be negative")
+@@ -25,9 +26,17 @@
+         return _even_split(amount, len(weights))
+ 
+     shares: list[int] = []
++    remainders: list[int] = []
+     for weight in weights:
+-        exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+-        shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
++        base, remainder = divmod(amount * weight, total_weight)
++        shares.append(base)
++        remainders.append(remainder)
++
++    leftover = amount - sum(shares)
++    for index in sorted(
++        range(len(weights)), key=lambda i: (-remainders[i], i)
++    )[:leftover]:
++        shares[index] += 1
+     return shares
+ 
+ 
+Only in <workdir>/results/coding/bonsai-2.5-27b/H1/work/tests: tests

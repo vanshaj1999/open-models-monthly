@@ -1,0 +1,41 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T3/repo/flatfile/formatting.py <workdir>/results/coding/minicpm5-15b-a2.5b/T3/work/flatfile/formatting.py
+--- <workdir>/coding/tasks/T3/repo/flatfile/formatting.py	2026-12-04 16:39:22
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/T3/work/flatfile/formatting.py	2026-12-04 17:20:01
+@@ -9,10 +9,7 @@
+     """Render a single value as a text cell."""
+     if value is None:
+         return ""
+-    text = str(value)
+-    if '"' in text:
+-        text = text.replace('"', '\\"')
+-    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    return str(value)
+ 
+ 
+ def row_cells(row: Mapping[str, object], columns: Sequence[str]) -> list[str]:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T3/repo/flatfile/writer.py <workdir>/results/coding/minicpm5-15b-a2.5b/T3/work/flatfile/writer.py
+--- <workdir>/coding/tasks/T3/repo/flatfile/writer.py	2026-12-04 16:39:22
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/T3/work/flatfile/writer.py	2026-12-04 17:20:01
+@@ -6,6 +6,7 @@
+ 
+ from __future__ import annotations
+ 
++import csv
+ import io
+ from collections.abc import Iterable, Mapping, Sequence
+ 
+@@ -14,8 +15,11 @@
+ 
+ 
+ def build_line(cells: Iterable[object]) -> str:
+-    """Join rendered cells into one output line."""
+-    return ",".join(str(value) for value in cells) + "\n"
++    """Join rendered cells into one output line using RFC-4180 CSV quoting."""
++    buffer = io.StringIO()
++    writer = csv.writer(buffer, lineterminator="\n")
++    writer.writerow(["" if value is None else str(value) for value in cells])
++    return buffer.getvalue()
+ 
+ 
+ def write_export(
+Only in <workdir>/results/coding/minicpm5-15b-a2.5b/T3/work/tests: tests

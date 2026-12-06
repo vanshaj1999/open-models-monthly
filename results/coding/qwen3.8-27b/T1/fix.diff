@@ -1,0 +1,13 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T1/repo/catalog/pagination.py <workdir>/results/coding/qwen3.8-27b/T1/work/catalog/pagination.py
+--- <workdir>/coding/tasks/T1/repo/catalog/pagination.py	2026-12-04 16:37:22
++++ <workdir>/results/coding/qwen3.8-27b/T1/work/catalog/pagination.py	2026-12-04 17:54:08
+@@ -15,7 +15,7 @@
+     if total <= 0:
+         return 0
+     full_pages = total // per_page
+-    return full_pages + 1
++    return full_pages + (1 if total % per_page else 0)
+ 
+ 
+ def page_at(
+Only in <workdir>/results/coding/qwen3.8-27b/T1/work/tests: tests

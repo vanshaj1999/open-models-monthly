@@ -1,0 +1,30 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py <workdir>/results/coding/qwen3.8-27b/T2/work/meetplan/timeframes.py
+--- <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py	2026-12-04 16:38:39
++++ <workdir>/results/coding/qwen3.8-27b/T2/work/meetplan/timeframes.py	2026-12-04 17:55:54
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from datetime import date, datetime, time, timedelta, timezone
++from datetime import date, datetime, time, timedelta
+ from zoneinfo import ZoneInfo
+ 
+ DEFAULT_ZONE = "Australia/Adelaide"
+@@ -26,11 +26,12 @@
+ def shift_days(moment: datetime, days: int) -> datetime:
+     """Move ``moment`` by a number of calendar days.
+ 
+-    The conversion goes through UTC so that the result is independent of the
+-    server's own zone; the original zone is restored before returning.
++    Only the calendar date changes: the wall-clock time is rebuilt in the
++    same zone, so a shift across a DST transition keeps its hour and
++    minute on the clock.
+     """
+-    in_utc = moment.astimezone(timezone.utc)
+-    return (in_utc + timedelta(days=days)).astimezone(moment.tzinfo)
++    day = moment.date() + timedelta(days=days)
++    return wall_time(day, moment.hour, moment.minute, getattr(moment.tzinfo, "key", DEFAULT_ZONE))
+ 
+ 
+ def shift_minutes(moment: datetime, minutes: int) -> datetime:
+Only in <workdir>/results/coding/qwen3.8-27b/T2/work/tests: tests

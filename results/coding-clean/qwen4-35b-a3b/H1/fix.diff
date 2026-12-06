@@ -1,0 +1,42 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:28:50
++++ <workdir>	2026-12-06 20:26:55
+@@ -3,7 +3,7 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Sequence
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal, ROUND_FLOOR
+ 
+ 
+ def allocate_units(amount: int, weights: Sequence[int]) -> list[int]:
+@@ -24,11 +24,25 @@
+     if total_weight == 0:
+         return _even_split(amount, len(weights))
+ 
+-    shares: list[int] = []
++    # Largest-remainder method: give each line its floored share, then hand
++    # out the leftover units one at a time to the lines with the biggest
++    # fractional remainders (ties go to the earlier line). This guarantees
++    # the result sums to exactly ``amount``.
++    bases: list[int] = []
++    remainders: list[Decimal] = []
+     for weight in weights:
+         exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+-        shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
+-    return shares
++        base = int(exact.to_integral_value(rounding=ROUND_FLOOR))
++        bases.append(base)
++        remainders.append(exact - base)
++
++    leftover = amount - sum(bases)
++    for index in sorted(range(len(weights)), key=lambda i: (-remainders[i], i)):
++        if leftover == 0:
++            break
++        bases[index] += 1
++        leftover -= 1
++    return bases
+ 
+ 
+ def _even_split(amount: int, count: int) -> list[int]:
+Only in <workdir> tests

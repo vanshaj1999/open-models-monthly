@@ -1,0 +1,33 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py <workdir>/results/coding/bonsai-2.5-27b/T2/work/meetplan/timeframes.py
+--- <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py	2026-12-04 16:38:39
++++ <workdir>/results/coding/bonsai-2.5-27b/T2/work/meetplan/timeframes.py	2026-12-04 22:00:15
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from datetime import date, datetime, time, timedelta, timezone
++from datetime import date, datetime, time, timedelta
+ from zoneinfo import ZoneInfo
+ 
+ DEFAULT_ZONE = "Australia/Adelaide"
+@@ -26,11 +26,15 @@
+ def shift_days(moment: datetime, days: int) -> datetime:
+     """Move ``moment`` by a number of calendar days.
+ 
+-    The conversion goes through UTC so that the result is independent of the
+-    server's own zone; the original zone is restored before returning.
++    Only the calendar date changes; the wall-clock time is preserved, so the
++    slot keeps its clock time across daylight-saving transitions (e.g.
++    2026-10-03 09:00 ACST -> 2026-10-04 09:00 AEDT).
+     """
+-    in_utc = moment.astimezone(timezone.utc)
+-    return (in_utc + timedelta(days=days)).astimezone(moment.tzinfo)
++    return datetime.combine(
++        moment.date() + timedelta(days=days),
++        moment.time(),
++        tzinfo=moment.tzinfo,
++    )
+ 
+ 
+ def shift_minutes(moment: datetime, minutes: int) -> datetime:
+Only in <workdir>/results/coding/bonsai-2.5-27b/T2/work/tests: tests

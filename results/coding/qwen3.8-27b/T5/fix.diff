@@ -1,0 +1,23 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T5/repo/taskrun/order.py <workdir>/results/coding/qwen3.8-27b/T5/work/taskrun/order.py
+--- <workdir>/coding/tasks/T5/repo/taskrun/order.py	2026-12-04 16:41:23
++++ <workdir>/results/coding/qwen3.8-27b/T5/work/taskrun/order.py	2026-12-04 18:00:55
+@@ -18,15 +18,15 @@
+     def walk(name: str) -> None:
+         if name in done:
+             return
+-        done.add(name)
+         path.add(name)
+         for dependency in graph.dependencies(name):
+-            if dependency in done:
+-                continue
+             if dependency in path:
+                 raise CycleError(f"dependency cycle through {dependency}")
++            if dependency in done:
++                continue
+             walk(dependency)
+         path.discard(name)
++        done.add(name)
+         order.append(name)
+ 
+     for name in graph.names():
+Only in <workdir>/results/coding/qwen3.8-27b/T5/work/tests: tests

@@ -1,0 +1,16 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H1/repo/ledger/allocation.py <workdir>/results/coding/minicpm5-15b-a2.5b/H1/work/ledger/allocation.py
+--- <workdir>/coding/tasks/H1/repo/ledger/allocation.py	2026-12-04 17:28:50
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/H1/work/ledger/allocation.py	2026-12-04 21:30:20
+@@ -28,6 +28,11 @@
+     for weight in weights:
+         exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+         shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
++
++    # Reconcile rounding drift so the shares always sum to ``amount``.
++    residual = amount - sum(shares)
++    if residual != 0:
++        shares[-1] += residual
+     return shares
+ 
+ 
+Only in <workdir>/results/coding/minicpm5-15b-a2.5b/H1/work/tests: tests

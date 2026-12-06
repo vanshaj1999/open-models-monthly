@@ -1,0 +1,23 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py <workdir>/results/coding/minicpm5-15b-a2.5b/T2/work/meetplan/timeframes.py
+--- <workdir>/coding/tasks/T2/repo/meetplan/timeframes.py	2026-12-04 16:38:39
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/T2/work/meetplan/timeframes.py	2026-12-04 17:19:28
+@@ -24,13 +24,13 @@
+ 
+ 
+ def shift_days(moment: datetime, days: int) -> datetime:
+-    """Move ``moment`` by a number of calendar days.
++    """Move ``moment`` by a number of calendar days, preserving wall clock.
+ 
+-    The conversion goes through UTC so that the result is independent of the
+-    server's own zone; the original zone is restored before returning.
++    Adding a timedelta to a zone-aware datetime keeps the local wall-clock
++    time and lets the zone's own DST rules apply to the shifted date, so the
++    result is correct across DST changeovers.
+     """
+-    in_utc = moment.astimezone(timezone.utc)
+-    return (in_utc + timedelta(days=days)).astimezone(moment.tzinfo)
++    return moment + timedelta(days=days)
+ 
+ 
+ def shift_minutes(moment: datetime, minutes: int) -> datetime:
+Only in <workdir>/results/coding/minicpm5-15b-a2.5b/T2/work/tests: tests

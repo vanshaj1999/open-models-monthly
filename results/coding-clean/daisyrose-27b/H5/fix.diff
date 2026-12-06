@@ -1,0 +1,28 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:38:20
++++ <workdir>	2026-12-06 21:12:47
+@@ -59,7 +59,9 @@
+         parsed = datetime.fromisoformat(text)
+     except ValueError:
+         raise CoercionError(value, "not a timestamp") from None
+-    return parsed.replace(tzinfo=None)
++    if parsed.tzinfo is None:
++        parsed = parsed.replace(tzinfo=timezone.utc)
++    return parsed.astimezone(timezone.utc)
+ 
+ 
+ def coerce(value: str, column: Column) -> object:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:38:20
++++ <workdir>	2026-12-06 21:12:47
+@@ -19,7 +19,8 @@
+ 
+ 
+ def _key_part(value: Any) -> Any:
+-    return str(value)
++    # Compare by value, not by string form: e.g. Decimal("1000.50") == Decimal("1000.5").
++    return value
+ 
+ 
+ def row_key(row: Mapping[str, Any], fields: Sequence[str]) -> tuple[Any, ...]:
+Only in <workdir> tests

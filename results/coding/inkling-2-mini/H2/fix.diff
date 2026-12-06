@@ -1,0 +1,113 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/loader.py <workdir>/results/coding/inkling-2-mini/H2/work/settings/loader.py
+--- <workdir>/coding/tasks/H2/repo/settings/loader.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/inkling-2-mini/H2/work/settings/loader.py	2026-12-04 19:35:53
+@@ -1,10 +1,10 @@
+-"""Build a settings mapping from defaults, a file and the environment."""
++"""High-level settings loading and merging."""
+ 
+ from __future__ import annotations
+ 
+-from collections.abc import Mapping
++import copy
+ from pathlib import Path
+-from typing import Any
++from typing import Any, Mapping
+ 
+ from .defaults import DEFAULT_SETTINGS, default_settings
+ from .merge import deep_merge
+@@ -17,20 +17,24 @@
+     defaults: dict[str, Any] | None = None,
+     env_prefix: str = "APP",
+ ) -> dict[str, Any]:
+-    """Load settings from defaults, an optional file and environment variables.
++    """Load settings by layering file and environment values.
+ 
+-    Later layers win. Lists supplied by a layer replace the list from an
+-    earlier layer; they are never concatenated. A load never changes the
+-    defaults mapping it was given.
++    Layer order: ``defaults`` are the starting point, a TOML/JSON file overrides
++    them, and environment variables override the file. Environment layers replace
++    file and default values, they never append to them.
+     """
+-    base = defaults if defaults is not None else DEFAULT_SETTINGS
++    # Never mutate the shared module default or caller-supplied defaults:
++    # always merge from a private copy.
++    base = copy.deepcopy(defaults) if defaults is not None else default_settings()
++
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
++
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer, lists="replace")
++
+     return settings
+ 
+ 
+ def load_defaults() -> dict[str, Any]:
+-    """Return a clean copy of the built-in defaults."""
+     return default_settings()
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H2/repo/settings/merge.py <workdir>/results/coding/inkling-2-mini/H2/work/settings/merge.py
+--- <workdir>/coding/tasks/H2/repo/settings/merge.py	2026-12-04 17:30:58
++++ <workdir>/results/coding/inkling-2-mini/H2/work/settings/merge.py	2026-12-04 19:35:53
+@@ -1,32 +1,44 @@
+-"""Merge settings layers into a single mapping."""
++"""Merge nested settings structures without mutating either input."""
+ 
+-from __future__ import annotations
+-
+ from collections.abc import Mapping
+ from typing import Any
+ 
+ 
++def _clone(value: Any) -> Any:
++    """Return a deep copy of a value that shares no mutable structures with it."""
++    if isinstance(value, Mapping):
++        return {key: _clone(item) for key, item in value.items()}
++    if isinstance(value, list):
++        return [_clone(item) for item in value]
++    return value
++
++
+ def deep_merge(
+-    base: dict[str, Any],
++    base: Mapping[str, Any],
+     override: Mapping[str, Any],
+     *,
+     lists: str = "replace",
+ ) -> dict[str, Any]:
+-    """Merge ``override`` into ``base`` and return the merged mapping.
++    """Return a new mapping from ``base`` with ``override`` applied.
+ 
+-    Nested mappings are merged key by key. A list supplied by ``override``
+-    replaces the existing list, or is appended to it when ``lists`` is
+-    ``"append"``. Neither input is modified by the merge.
++    Neither input is modified by the merge. Mappings merge recursively, scalar
++    values are replaced by the override, and lists follow the ``lists``
++    strategy: ``"replace"`` (default) keeps only the override list, while
++    ``"append"`` concatenates both.
+     """
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
++    merged: dict[str, Any] = {}
++    for key, value in base.items():
++        merged[key] = _clone(value)
++
+     for key, value in override.items():
+-        current = base.get(key)
+-        if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
+-        elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+-            base[key] = list(current) + list(value)
++        current = merged.get(key)
++        if isinstance(current, Mapping) and isinstance(value, Mapping):
++            merged[key] = deep_merge(current, value, lists=lists)
++        elif lists == "append" and isinstance(current, list) and isinstance(value, list):
++            merged[key] = list(current) + list(value)
+         else:
+-            base[key] = value
+-    return base
++            merged[key] = _clone(value)
++    return merged
+Only in <workdir>/results/coding/inkling-2-mini/H2/work/tests: tests

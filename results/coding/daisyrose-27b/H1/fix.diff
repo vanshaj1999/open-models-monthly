@@ -1,0 +1,54 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H1/repo/ledger/allocation.py <workdir>/results/coding/daisyrose-27b/H1/work/ledger/allocation.py
+--- <workdir>/coding/tasks/H1/repo/ledger/allocation.py	2026-12-04 17:28:50
++++ <workdir>/results/coding/daisyrose-27b/H1/work/ledger/allocation.py	2026-12-04 20:50:19
+@@ -3,15 +3,16 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Sequence
+-from decimal import Decimal, ROUND_HALF_UP
+ 
+ 
+ def allocate_units(amount: int, weights: Sequence[int]) -> list[int]:
+     """Split ``amount`` across ``weights`` in proportion to their size.
+ 
+-    The result holds one whole minor-unit count per weight and is intended
+-    to sum to ``amount`` even when the individual shares do not divide
+-    evenly.
++    Uses largest-remainder apportionment: every line receives its floor
++    share, and the leftover minor units (fewer than the number of lines)
++    are dealt one at a time to the lines with the largest fractional
++    remainders, breaking ties by line order. The result always sums
++    exactly to ``amount``.
+     """
+     if amount < 0:
+         raise ValueError("amount cannot be negative")
+@@ -24,11 +25,24 @@
+     if total_weight == 0:
+         return _even_split(amount, len(weights))
+ 
+-    shares: list[int] = []
++    floors: list[int] = []
++    remainders: list[int] = []
+     for weight in weights:
+-        exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+-        shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
+-    return shares
++        floor, remainder = divmod(amount * weight, total_weight)
++        floors.append(floor)
++        remainders.append(remainder)
++
++    leftover = amount - sum(floors)
++    for index in sorted(
++        range(len(weights)),
++        key=lambda i: (remainders[i], -i),
++        reverse=True,
++    ):
++        if leftover == 0:
++            break
++        floors[index] += 1
++        leftover -= 1
++    return floors
+ 
+ 
+ def _even_split(amount: int, count: int) -> list[int]:
+Only in <workdir>/results/coding/daisyrose-27b/H1/work/tests: tests

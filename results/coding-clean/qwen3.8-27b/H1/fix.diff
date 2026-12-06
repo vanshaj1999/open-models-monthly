@@ -1,0 +1,97 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:28:50
++++ <workdir>	2026-12-06 19:57:38
+@@ -3,7 +3,7 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Sequence
+-from decimal import Decimal, ROUND_HALF_UP
++from decimal import Decimal
+ 
+ 
+ def allocate_units(amount: int, weights: Sequence[int]) -> list[int]:
+@@ -24,10 +24,24 @@
+     if total_weight == 0:
+         return _even_split(amount, len(weights))
+ 
+-    shares: list[int] = []
+-    for weight in weights:
+-        exact = Decimal(amount) * Decimal(weight) / Decimal(total_weight)
+-        shares.append(int(exact.quantize(Decimal("1"), rounding=ROUND_HALF_UP)))
++    # Largest-remainder method: floor each proportional share, then hand the
++    # leftover whole units to the lines with the largest fractional parts.
++    # This guarantees the shares sum to exactly ``amount``.
++    exact_shares = [
++        Decimal(amount) * Decimal(weight) / Decimal(total_weight)
++        for weight in weights
++    ]
++    shares = [int(exact) for exact in exact_shares]
++    leftover = amount - sum(shares)
++    order = sorted(
++        range(len(exact_shares)),
++        key=lambda index: (
++            -(exact_shares[index] - shares[index]),
++            index,
++        ),
++    )
++    for index in order[:leftover]:
++        shares[index] += 1
+     return shares
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:41:04
++++ <workdir>	2026-12-06 20:01:57
+@@ -86,6 +86,7 @@
+             refunded_minor=self.refunded_minor(order_id),
+             amount=requested,
+             refund_id=refund_id,
++            line_refunded=self.line_refunds(order_id),
+         )
+         self._refunds[order_id].append(refund)
+         self._refund_ids.add(refund_id)
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:28:50
++++ <workdir>	2026-12-06 20:01:55
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++from collections.abc import Mapping
+ from decimal import Decimal
+ 
+ from .allocation import allocate_units
+@@ -18,12 +19,19 @@
+     refunded_minor: int,
+     amount: Decimal,
+     refund_id: str,
++    line_refunded: Mapping[str, int] = (),
+ ) -> Refund:
+     """Build a refund for ``amount`` and spread it over the order lines.
+ 
+     ``amount`` is expressed in the order currency's major unit. The amount
+     is converted to whole minor units before it is split, so every line is
+     refunded in a value the payment processor can transfer.
++
++    ``line_refunded`` holds the minor units already refunded per SKU.
++    Shares are spread over each line's *remaining* balance (its weight
++    minus what has already been refunded on it) rather than the original
++    weights, so no line can be refunded more than it was charged and a
++    refund that settles the order lands each line exactly at its weight.
+     """
+     requested = to_minor(amount, order.currency)
+     if requested <= 0:
+@@ -38,7 +46,11 @@
+         )
+ 
+     weights = [line.weight_minor(order.currency) for line in order.lines]
+-    shares = allocate_units(requested, weights)
++    remaining = [
++        weight - line_refunded.get(line.sku, 0)
++        for line, weight in zip(order.lines, weights)
++    ]
++    shares = allocate_units(requested, remaining)
+     lines = tuple(
+         RefundLine(sku=line.sku, units=units)
+         for line, units in zip(order.lines, shares)
+Only in <workdir> tests

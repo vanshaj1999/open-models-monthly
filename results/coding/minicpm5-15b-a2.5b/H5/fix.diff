@@ -1,0 +1,40 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H5/repo/importer/coercion.py <workdir>/results/coding/minicpm5-15b-a2.5b/H5/work/importer/coercion.py
+--- <workdir>/coding/tasks/H5/repo/importer/coercion.py	2026-12-04 17:38:20
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/H5/work/importer/coercion.py	2026-12-04 21:40:16
+@@ -59,7 +59,9 @@
+         parsed = datetime.fromisoformat(text)
+     except ValueError:
+         raise CoercionError(value, "not a timestamp") from None
+-    return parsed.replace(tzinfo=None)
++    if parsed.tzinfo is None:
++        parsed = parsed.replace(tzinfo=timezone.utc)
++    return parsed.astimezone(timezone.utc)
+ 
+ 
+ def coerce(value: str, column: Column) -> object:
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/H5/repo/importer/duplicates.py <workdir>/results/coding/minicpm5-15b-a2.5b/H5/work/importer/duplicates.py
+--- <workdir>/coding/tasks/H5/repo/importer/duplicates.py	2026-12-04 17:38:20
++++ <workdir>/results/coding/minicpm5-15b-a2.5b/H5/work/importer/duplicates.py	2026-12-04 21:40:25
+@@ -4,6 +4,7 @@
+ 
+ from collections.abc import Mapping, Sequence
+ from dataclasses import dataclass
++from decimal import Decimal
+ from typing import Any
+ 
+ from .errors import DuplicateError
+@@ -19,6 +20,13 @@
+ 
+ 
+ def _key_part(value: Any) -> Any:
++    """Canonical string form so equal values (e.g. 1000.5 == 1000.50) compare equal."""
++    if isinstance(value, Decimal):
++        text = format(value, "f").rstrip("0").rstrip(".")
++        return text or "0"
++    if isinstance(value, float):
++        text = repr(value)
++        return text.rstrip("0").rstrip(".") if "." in text else text
+     return str(value)
+ 
+ 
+Only in <workdir>/results/coding/minicpm5-15b-a2.5b/H5/work/tests: tests

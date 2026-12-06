@@ -1,0 +1,17 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache <workdir>/coding/tasks/T3/repo/flatfile/formatting.py <workdir>/results/coding/daisyrose-27b/T3/work/flatfile/formatting.py
+--- <workdir>/coding/tasks/T3/repo/flatfile/formatting.py	2026-12-04 16:39:22
++++ <workdir>/results/coding/daisyrose-27b/T3/work/flatfile/formatting.py	2026-12-04 16:56:24
+@@ -10,9 +10,9 @@
+     if value is None:
+         return ""
+     text = str(value)
+-    if '"' in text:
+-        text = text.replace('"', '\\"')
+-    return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
++    if any(ch in text for ch in (",", '"', "\n", "\r")):
++        text = '"' + text.replace('"', '""') + '"'
++    return text
+ 
+ 
+ def row_cells(row: Mapping[str, object], columns: Sequence[str]) -> list[str]:
+Only in <workdir>/results/coding/daisyrose-27b/T3/work/tests: tests

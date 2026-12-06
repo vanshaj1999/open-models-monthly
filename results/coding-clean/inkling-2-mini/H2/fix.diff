@@ -1,0 +1,80 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:30:58
++++ <workdir>	2026-12-06 19:32:08
+@@ -2,11 +2,12 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+ 
+-from .defaults import DEFAULT_SETTINGS, default_settings
++from .defaults import default_settings
+ from .merge import deep_merge
+ from .sources import read_env, read_file
+ 
+@@ -23,11 +24,11 @@
+     earlier layer; they are never concatenated. A load never changes the
+     defaults mapping it was given.
+     """
+-    base = defaults if defaults is not None else DEFAULT_SETTINGS
++    base = copy.deepcopy(defaults) if defaults is not None else default_settings()
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer)
+     return settings
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:30:58
++++ <workdir>	2026-12-06 19:32:08
+@@ -2,10 +2,13 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from typing import Any
+ 
++_MISSING = object()
+ 
++
+ def deep_merge(
+     base: dict[str, Any],
+     override: Mapping[str, Any],
+@@ -21,12 +24,21 @@
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
+-    for key, value in override.items():
+-        current = base.get(key)
+-        if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
+-        elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+-            base[key] = list(current) + list(value)
+-        else:
+-            base[key] = value
+-    return base
++    def merge(current: Any, value: Any) -> Any:
++        if value is _MISSING:
++            return copy.deepcopy(current)
++        if current is _MISSING:
++            return copy.deepcopy(value)
++        if isinstance(current, Mapping) and isinstance(value, Mapping):
++            merged = {}
++            for key in current:
++                merged[key] = merge(current[key], value.get(key, _MISSING))
++            for key in value:
++                if key not in current:
++                    merged[key] = merge(_MISSING, value[key])
++            return merged
++        if lists == "append" and isinstance(current, list) and isinstance(value, list):
++            return copy.deepcopy(current) + copy.deepcopy(value)
++        return copy.deepcopy(value)
++
++    return merge(base, override)
+Only in <workdir> tests

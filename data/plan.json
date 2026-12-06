@@ -1,0 +1,143 @@
+[
+ {
+  "name": "inkling-2-mini",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "repo": "unsloth/Inkling-2-Mini-GGUF",
+  "files": [
+   [
+    "Inkling-2-Mini-UD-Q4_K_M.gguf",
+    "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae"
+   ]
+  ],
+  "gb": 16.6,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "reasoning_effort": 0
+  }
+ },
+ {
+  "name": "daisyrose-27b",
+  "model": "RadixArk/DaisyRose-27B",
+  "repo": "RadixArk/DaisyRose-27B-GGUF",
+  "files": [
+   [
+    "DaisyRose-27B-Q4_K_M.gguf",
+    "620ce36cbec7634d41e0edfdb60fd1508979bf15e2628dd891a38e97ddaf8148"
+   ]
+  ],
+  "gb": 16.6,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "enable_thinking": false
+  }
+ },
+ {
+  "name": "raon-1-mini",
+  "model": "KRAFTON/Raon-1-mini",
+  "repo": "KRAFTON/Raon-1-mini-gguf",
+  "files": [
+   [
+    "raon-1-mini-Q4_K_M.gguf",
+    "38e9910ce20dc2a48b88f017b2348d76a093775550f267ef60f12a8e56e704c8"
+   ]
+  ],
+  "gb": 19.7,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "enable_thinking": false
+  }
+ },
+ {
+  "name": "minicpm5-15b-a2.5b",
+  "model": "openbmb/MiniCPM5-15B-A2.5B",
+  "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+  "files": [
+   [
+    "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+    "ccf8adba767a0a9ab9314379fb6f0d73ccb099e65491879b9f7386a7f6100b27"
+   ]
+  ],
+  "gb": 9.8,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "enable_thinking": false
+  }
+ },
+ {
+  "name": "bonsai-2.5-27b",
+  "model": "Qwen/Qwen3.8-27B",
+  "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+  "files": [
+   [
+    "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+    "84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa"
+   ]
+  ],
+  "gb": 7.7,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "enable_thinking": false
+  },
+  "note": "PQ2_0 files need the PrismML fork (ggml type 142); Q2_0 runs on upstream per the model card"
+ },
+ {
+  "name": "sensenova-loop-9b",
+  "model": "sensenova/SenseNova-Loop-9B",
+  "repo": "sensenova/SenseNova-Loop-9B-GGUF",
+  "files": [
+   [
+    "SenseNova-Loop-9B-Q4_K_M.gguf",
+    "e3b64397ee6f0280004e7c7842df6a49135bdd1497c8bf13b1cf8aaa35fd7e80"
+   ]
+  ],
+  "gb": 5.8,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "enable_thinking": false
+  }
+ },
+ {
+  "name": "qwen3.8-27b",
+  "model": "Qwen/Qwen3.8-27B",
+  "repo": "unsloth/Qwen3.8-27B-GGUF",
+  "files": [
+   [
+    "Qwen3.8-27B-UD-Q4_K_M.gguf",
+    "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+   ]
+  ],
+  "gb": 16.6,
+  "ctx": 32768,
+  "server_args": "",
+  "kwargs": {
+   "enable_thinking": false
+  }
+ },
+ {
+  "name": "qwen4-35b-a3b",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+  "files": [
+   [
+    "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+    "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76"
+   ],
+   [
+    "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+    "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+   ]
+  ],
+  "gb": 35.2,
+  "ctx": 32768,
+  "server_args": "--n-cpu-moe 12",
+  "kwargs": {
+   "enable_thinking": false
+  }
+ }
+]

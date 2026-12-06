@@ -1,0 +1,24 @@
+diff -ruN a/repo/ttlbox/cache.py b/repo/ttlbox/cache.py
+--- a/repo/ttlbox/cache.py	2026-12-04 16:45:07
++++ b/repo/ttlbox/cache.py	2026-12-04 16:45:07
+@@ -58,7 +58,7 @@
+             del self._entries[key]
+             self.misses += 1
+             return default
+-        entry.read(now, self._ttl)
++        entry.read(now)
+         self._entries.move_to_end(key)
+         self.hits += 1
+         return entry.value
+diff -ruN a/repo/ttlbox/entry.py b/repo/ttlbox/entry.py
+--- a/repo/ttlbox/entry.py	2026-12-04 16:45:07
++++ b/repo/ttlbox/entry.py	2026-12-04 16:45:07
+@@ -17,7 +17,6 @@
+         """Whether the entry is no longer valid at ``now``."""
+         return now >= self.expires_at
+ 
+-    def read(self, now: float, ttl: float) -> None:
++    def read(self, now: float) -> None:
+         """Record that the entry was read at ``now``."""
+         self.last_used = now
+-        self.expires_at = now + ttl

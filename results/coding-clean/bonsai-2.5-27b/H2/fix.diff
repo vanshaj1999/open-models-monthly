@@ -1,0 +1,26 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:30:58
++++ <workdir>	2026-12-06 20:44:22
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from pathlib import Path
+ from typing import Any
+@@ -23,11 +24,11 @@
+     earlier layer; they are never concatenated. A load never changes the
+     defaults mapping it was given.
+     """
+-    base = defaults if defaults is not None else DEFAULT_SETTINGS
++    base = copy.deepcopy(defaults if defaults is not None else DEFAULT_SETTINGS)
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer)
+     return settings
+ 
+ 
+Only in <workdir> tests

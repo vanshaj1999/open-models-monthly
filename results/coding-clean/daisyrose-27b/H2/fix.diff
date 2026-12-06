@@ -1,0 +1,43 @@
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:30:58
++++ <workdir>	2026-12-06 21:04:43
+@@ -27,7 +27,7 @@
+     file_layer = read_file(config_path) if config_path is not None else {}
+     settings = deep_merge(base, file_layer)
+     env_layer = read_env(environ=environ, prefix=env_prefix)
+-    settings = deep_merge(settings, env_layer, lists="append")
++    settings = deep_merge(settings, env_layer)
+     return settings
+ 
+ 
+diff -ru -x __pycache__ -x tests_hidden -x .pytest_cache -x .git <workdir> <workdir>
+--- <workdir>	2026-12-04 17:30:58
++++ <workdir>	2026-12-06 21:04:43
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ from collections.abc import Mapping
+ from typing import Any
+ 
+@@ -21,12 +22,13 @@
+     if lists not in ("replace", "append"):
+         raise ValueError(f"unknown list strategy: {lists!r}")
+ 
++    merged: dict[str, Any] = {key: copy.deepcopy(value) for key, value in base.items()}
+     for key, value in override.items():
+-        current = base.get(key)
++        current = merged.get(key)
+         if isinstance(value, Mapping) and isinstance(current, Mapping):
+-            deep_merge(current, value, lists=lists)
++            merged[key] = deep_merge(dict(current), dict(value), lists=lists)
+         elif isinstance(value, list) and isinstance(current, list) and lists == "append":
+-            base[key] = list(current) + list(value)
++            merged[key] = list(current) + copy.deepcopy(list(value))
+         else:
+-            base[key] = value
+-    return base
++            merged[key] = copy.deepcopy(value)
++    return merged
+Only in <workdir> tests

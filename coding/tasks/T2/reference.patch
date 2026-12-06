@@ -1,0 +1,28 @@
+diff -ruN a/repo/meetplan/timeframes.py b/repo/meetplan/timeframes.py
+--- a/repo/meetplan/timeframes.py	2026-12-04 16:45:07
++++ b/repo/meetplan/timeframes.py	2026-12-04 16:45:07
+@@ -2,7 +2,7 @@
+ 
+ from __future__ import annotations
+ 
+-from datetime import date, datetime, time, timedelta, timezone
++from datetime import date, datetime, time, timedelta
+ from zoneinfo import ZoneInfo
+ 
+ DEFAULT_ZONE = "Australia/Adelaide"
+@@ -26,11 +26,11 @@
+ def shift_days(moment: datetime, days: int) -> datetime:
+     """Move ``moment`` by a number of calendar days.
+ 
+-    The conversion goes through UTC so that the result is independent of the
+-    server's own zone; the original zone is restored before returning.
++    The move happens on the local calendar so the wall-clock time is kept,
++    even when the UTC offset changes in between.
+     """
+-    in_utc = moment.astimezone(timezone.utc)
+-    return (in_utc + timedelta(days=days)).astimezone(moment.tzinfo)
++    target = moment.date() + timedelta(days=days)
++    return datetime.combine(target, moment.timetz())
+ 
+ 
+ def shift_minutes(moment: datetime, minutes: int) -> datetime:
